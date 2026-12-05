@@ -1607,7 +1607,8 @@ select.field-input{cursor:pointer;}
         <ul>
           <li>Bond archetypes renamed: Daemon Hunter → Fiendstalker, Death Knight → Graveknight, Planewalker → Strandwalker. Saved characters switch to the new name automatically.</li>
           <li>The Bond rebalanced (full list in the 0.9.8 changelog). Renamed Bonds on saved characters update on load; cut Bonds are kept and marked ⚠ in the Import Report so you can repick.</li>
-          <li>Graveknight: new Grave Toll tracker under the combat band — 6 pips, thresholds at 3 (+1d6) and 6 (+2d6, Debt Made Flesh), physical Resistance at 4 from Level 4. Start sets 3 from Level 8; rests clear it.</li>
+          <li>Graveknight: new Grave Toll tracker under the combat band — 6 pips with two states, In Arrears at 3 (+1d6; physical Resistance from Level 4) and Overdue at 6 (+2d6, Debt Made Flesh). Start sets 3 from Level 8; rests clear it.</li>
+          <li>Graveknight streamlining: Frostbite Edge is +1d6 (+2d6 vs Blighted); Debt Made Flesh maximizes weapon dice only and no longer changes Grave Strike; Soulrend heals 2 HP per step; Spell Ward is a Reaction; Bonebreaker keys off Blight; your Blight has no 3-round timer while the target is within 30 ft.; Rime Eternal (L7) makes your Blight ticks d8s. Marked for the Grave is cut: a saved pick is marked ⚠ so you can choose again.</li>
           <li>The base-game build no longer shows the Grave Toll tracker when it opens a Graveknight saved from the Bond build (the archetype is kept in the file and flagged in the Import Report).</li>
           <li>Grave Toll tracker restyled on a parchment card so its pips, count, buttons and effect text are readable against the dark page.</li>
           <li>Calculated HP: Graveknight Heavy Vessel adds +2 per level, and Scourge Bloodhardened now adds +3 from Level 1 (it was skipping Level 1).</li>
@@ -2014,7 +2015,8 @@ const SKILL_RENAMES = {'Stealth':'Subterfuge'};
 // Picks removed from the rules, with the reason shown in the Import Report.
 const RETIRED_PICKS = {
   'Slippery Target': 'Every Marauder now knows Slippery Target automatically (Rules 0.9.8), so this pick is free — choose a new maneuver in its place.',
-  'Ward of Faith': 'Ward of Faith was cut in Rules 0.9.8; the Guarded Boon (Grant Minor Boon) does the same job — choose a new Inscription in its place.'
+  'Ward of Faith': 'Ward of Faith was cut in Rules 0.9.8; the Guarded Boon (Grant Minor Boon) does the same job — choose a new Inscription in its place.',
+  'Marked for the Grave': 'Marked for the Grave was cut in the Rules 0.9.8 Graveknight streamlining (it duplicated Bonebreaker and added a second mark to track) — choose a new Death Bond in its place.'
 };
 const TIER_GATE = {basic: 1, advanced: 3, expert: 5};
 // Everything a Bond archetype can pick at level-up: its Pact Bonds and, for the Strandwalker, the
@@ -4256,8 +4258,8 @@ function renderArchetypeAbilities() {
 }
 
 // ── Graveknight: Grave Toll tracker (Rules 0.9.8) ───────────────────
-// 0–6. Thresholds: 3 (+1d6), 6 (+2d6, Debt Made Flesh); 4 = physical Resistance from
-// Level 4. Value persists through the static hidden data-save field.
+// 0–6. Two states: In Arrears at 3+ (+1d6; physical Resistance from Level 4; can't be moved
+// from Level 8) and Overdue at 6 (+2d6, Debt Made Flesh). Persists through the hidden data-save field.
 const GRAVE_TOLL_PIPS = 6;
 function isGraveknight() { return getSelectedArchetype() === 'Graveknight' && !!(GD && GD.classes && GD.classes['The Bond']); }  // hidden in the base-game build
 function getGraveTollCap() { return GRAVE_TOLL_PIPS; }
@@ -4286,20 +4288,21 @@ function renderGraveToll() {
   let h = '';
   for (let i = 1; i <= GRAVE_TOLL_PIPS; i++) {
     const locked = i > cap;
-    const thresh = (i === 3 || i === 6 || (i === 4 && lvl >= 4));
+    const thresh = (i === 3 || i === 6);
     const cls = ['gt-pip', i <= cur ? 'filled' : '', locked ? 'locked' : '', thresh ? 'thresh' : ''].filter(Boolean).join(' ');
-    const tip = `Set Grave Toll to ${i}` + (i === 3 ? ' (+1d6)' : i === 6 ? ' (+2d6, Debt Made Flesh)' : (i === 4 && lvl >= 4) ? ' (Resistance)' : '');
+    const tip = `Set Grave Toll to ${i}` + (i === 3 ? ' (In Arrears: +1d6)' : i === 6 ? ' (Overdue: +2d6, Debt Made Flesh)' : '');
     h += `<button class="${cls}" ${locked ? 'disabled' : ''} title="${tip}" onclick="toggleGraveTollPip(${i})">${i}</button>`;
   }
   pips.innerHTML = h;
   document.getElementById('grave-toll-count').textContent = `${cur} / ${cap}`;
   const parts = [];
-  if (cur >= 6) parts.push('melee hits <strong>+2d6 Necrotic</strong> · <strong>Debt Made Flesh ready</strong>');
-  else if (cur >= 3) parts.push('melee hits <strong>+1d6 Necrotic</strong> (+2d6 at 6)');
-  else parts.push('no bonus yet (+1d6 at 3, +2d6 at 6)');
-  if (lvl >= 4) parts.push(cur >= 4 ? '<strong>Resistance to physical</strong>' : 'physical Resistance at 4');
+  if (cur >= 6) parts.push('<strong>Overdue</strong>: melee hits <strong>+2d6 Necrotic</strong> · <strong>Debt Made Flesh ready</strong>');
+  else if (cur >= 3) parts.push('<strong>In Arrears</strong>: melee hits <strong>+1d6 Necrotic</strong> (+2d6 at 6)');
+  else parts.push('no bonus yet (In Arrears at 3: +1d6; Overdue at 6: +2d6)');
+  if (lvl >= 4) parts.push(cur >= 3 ? '<strong>Resistance to physical</strong>' : 'physical Resistance at 3');
+  if (lvl >= 8 && cur >= 3) parts.push('<strong>can’t be moved</strong>');
   document.getElementById('grave-toll-effect').innerHTML =
-    'Now: ' + parts.join(' · ') + '. Gain 1 when damaged, +1 more on Pact Tax; spend on Soulrend (2 per step) and Toll Bonds. Resets to 0 after combat'
+    'Now: ' + parts.join(' · ') + '. Gain 1 when damaged (Pact Tax counts twice); spend on Soulrend (2 per step, heals 2 HP each) and Toll Bonds. Your Blight has no timer while the target is within 30 ft. Resets to 0 after combat'
     + (lvl >= 8 ? '; Start sets 3 (Death’s Patience).' : '.');
   const st = document.getElementById('grave-toll-start');
   if (st) st.title = lvl >= 8 ? 'Start of combat: 3 (Death’s Patience)' : 'Start of combat: 0';
