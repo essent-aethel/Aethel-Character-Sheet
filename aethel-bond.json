@@ -270,15 +270,15 @@
    "class": "The Bond",
    "passives": [
     "Heavy Vessel: Proficient with Heavy Armor, Shields, and all martial weapons. Your maximum HP increases by 2 per level.",
-    "Cold to the Touch: Resistance to Necrotic damage, and Advantage on saves against Frightened. Blight you apply is Cold and reduces the creature's speed by 10 ft.",
-    "Grave Toll: Track 0–6. Gain 1 Toll whenever you take damage, and 1 more when that damage is your own Pact Tax (2 per Tax). Toll resets to 0 when combat ends. At 3+ Toll your melee hits deal +1d6 Necrotic; at 6 they deal +2d6. Bonds with a Toll cost spend it, which can drop you below a threshold."
+    "Cold to the Touch: Resistance to Necrotic damage, and Advantage on saves against Frightened. Blight you apply is Cold, reduces the creature's speed by 10 ft., and doesn't expire while the creature is within 30 ft. of you (no 3-round timer).",
+    "Grave Toll: Track 0–6. Gain 1 Toll whenever you take damage; your own Pact Tax counts twice (2 per Tax). Toll resets to 0 when combat ends. Toll has two states. In Arrears (3+ Toll): your melee hits deal +1d6 Necrotic. Overdue (6 Toll): +2d6 instead. Bonds with a Toll cost spend it, which can drop you out of a state."
    ],
    "abilities": [
     {
      "name": "Soulrend Strike",
      "type": "On-Hit Rider",
      "cost": "Variable (PP or Toll)",
-     "desc": "Add damage in steps. Each step costs 3 PP or 2 Grave Toll and adds +1d6 Necrotic. Maximum 5 steps (7 from Level 7). Full Hit: recover HP equal to half the Necrotic dealt by the steps."
+     "desc": "Add damage in steps. Each step costs 3 PP or 2 Grave Toll and adds +1d6 Necrotic. Maximum 5 steps (7 from Level 7). Full Hit: recover 2 HP per step."
     },
     {
      "name": "Grave Strike",
@@ -294,29 +294,29 @@
     },
     {
      "name": "Spell Ward",
-     "type": "Bonus Action",
+     "type": "Reaction",
      "cost": "4 PP",
-     "desc": "Until the start of your next turn: Resistance to damage from spells and magical effects, and Advantage on saves against them. Each time you succeed on such a save, gain 1 Grave Toll."
+     "desc": "When you are targeted by a spell or must save against a magical effect: until the start of your next turn, you have Resistance to damage from spells and magical effects and Advantage on saves against them. Each such save you succeed on gains 1 Grave Toll."
     },
     {
      "name": "Debt Made Flesh (Signature)",
      "type": "Bonus Action",
      "cost": "Once per Long Rest",
-     "desc": "Requires 6 Grave Toll. Death does not gamble — it collects. Spend all your Grave Toll. Until the end of your turn, your melee attacks deal maximum damage and ignore DEF, your next Soulrend Strike gains 3 free steps (they count toward its maximum), and Grave Strike heals for the full damage dealt instead of its normal amount."
+     "desc": "Requires 6 Grave Toll. Death does not gamble — it collects. Spend all your Grave Toll. Until the end of your turn, your melee attacks ignore DEF and their weapon dice deal maximum damage, and your next Soulrend Strike gains 3 free steps (they count toward its maximum). Other damage dice (Bonds, Blight, Soulrend) roll normally."
     }
    ],
    "levelFeatures": {
     "4": {
      "name": "Unholy Resolve",
-     "desc": "While you have 4+ Grave Toll, you have Resistance to physical damage."
+     "desc": "While In Arrears (3+ Toll), you have Resistance to physical damage."
     },
     "7": {
      "name": "Rime Eternal",
-     "desc": "Blight you apply doesn't expire while the creature is within 30 ft. of you. Soulrend Strike's maximum rises to 7 steps."
+     "desc": "Soulrend Strike's maximum rises to 7 steps, and your Blight ticks roll d8s instead of d6s."
     },
     "8": {
      "name": "Death's Patience",
-     "desc": "Begin each combat with 3 Grave Toll. Once per round, when an ally within 10 ft. takes damage, gain 1 Grave Toll. While you have 3+ Toll, you can't be moved against your will."
+     "desc": "Begin each combat with 3 Grave Toll. Once per round, when an ally within 10 ft. takes damage, gain 1 Grave Toll. While In Arrears, you can't be moved against your will."
     },
     "10": {
      "name": "Debt Comes Due (Ultimate)",
@@ -728,14 +728,7 @@
      "tier": "basic",
      "type": "On-Hit Rider",
      "cost": "3 PP",
-     "desc": "+1d8 Cold. If the target is Blighted, +2d8 instead."
-    },
-    {
-     "name": "Marked for the Grave",
-     "tier": "basic",
-     "type": "Bonus Action",
-     "cost": "2 PP",
-     "desc": "Mark an enemy within 30 ft. until combat ends. Your hits against it deal +1d6. The first time each round an ally damages it, gain 1 Grave Toll."
+     "desc": "+1d6 Cold. If the target is Blighted, +2d6 instead."
     },
     {
      "name": "Fetters of Rime",
@@ -770,7 +763,7 @@
      "tier": "basic",
      "type": "Passive",
      "cost": "—",
-     "desc": "Once per turn, your melee hits deal +1d6 against a creature whose speed is reduced (Slowed, Grappled, Restrained, Rooted, or slowed by your Blight)."
+     "desc": "Once per turn, your melee hits deal +1d6 against a Blighted creature, or one whose speed is otherwise reduced (Slowed, Grappled, Restrained, Rooted)."
     }
    ],
    "advanced": [
